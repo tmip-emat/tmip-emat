@@ -249,7 +249,7 @@ class SQLiteDB(Database):
             experiments_with_missing_run_ids = self._raw_query("""
             SELECT DISTINCT experiment_id FROM ema_experiment_measure WHERE measure_run IS NULL
             """)
-            experiments_with_missing_run_ids['run_id'] = experiments_with_missing_run_ids.applymap(uuid.uuid1)
+            experiments_with_missing_run_ids['run_id'] = experiments_with_missing_run_ids['experiment_id'].apply(uuid.uuid1)
             experiments_with_missing_run_ids['run_rowid'] = 0
             experiments_with_missing_run_ids['measure_source'] = 0
 
@@ -1221,7 +1221,7 @@ class SQLiteDB(Database):
             raise ValueError(f'there are no stored scopes')
 
         # None, but there is only one scope in the DB, so use it.
-        if scope_name is None or scope_name is 0:
+        if scope_name is None or scope_name == 0:
             if len(known_scopes) == 1:
                 return known_scopes[0]
             raise ValueError(f'there are {len(known_scopes)} scopes, must identify scope explicitly')
@@ -1437,13 +1437,13 @@ class SQLiteDB(Database):
                         scope = self.read_scope(scope_name)
                     formula = getattr(scope[measure_name], 'formula', None)
                     if formula:
-                        dataseries = m_df.eval(formula).rename(m.name)
+                        dataseries = m_df.eval(formula).rename(measure_name)
 
                 if measure_name in m_df.columns:
                     dataseries = m_df[measure_name]
 
                 if dataseries is not None:
-                    for (ex_id, value), uid in zip(dataseries.iteritems(),run_ids):
+                    for (ex_id, value), uid in zip(dataseries.items(), run_ids):
                         _logger.debug(f"write_experiment_measures: writing {measure_name} = {value} @ {ex_id}/{uid}")
                         uid = _to_uuid(uid)
                         # index is experiment id
@@ -1809,7 +1809,7 @@ class SQLiteDB(Database):
                                      "from more than one model source are stored\n"
                                      "set `runs='valid'` to return results from all "
                                      "sources or set the `source` argument.")
-            ex_m = ex_m.pivot(index=(0,1), columns=2, values=3).astype(np.float64)
+            ex_m = ex_m.pivot(index=[0, 1], columns=2, values=3).astype(np.float64)
         if isinstance(ex_m.index, pd.MultiIndex):
             fix_levels = [_to_uuid(i) for i in ex_m.index.levels[1]]
             zero_uuid = uuid.UUID(bytes=b'\x00' * 16)
@@ -1819,7 +1819,7 @@ class SQLiteDB(Database):
                 zero_index = len(fix_levels)
                 fix_levels.append(zero_uuid) # add a zero level
             if len(fix_levels):
-                ex_m.index = ex_m.index.set_levels(fix_levels, 1)
+                ex_m.index = ex_m.index.set_levels(fix_levels, level=1)
             fix_codes = np.array(ex_m.index.codes[1], copy=True)
             fix_codes[fix_codes == -1] = zero_index
             ex_m.index = ex_m.index.set_codes(fix_codes, level=1)
@@ -2684,10 +2684,9 @@ class SQLiteDB(Database):
                         m_df1 = other.read_experiment_measures(scope_name, design_name, source=source, runs='all')[common_measure_names]
                         if experiment_id_map is not None:
                             reindexed = m_df1.index.levels[0].map(experiment_id_map)
-                            m_df1.index.set_levels(
+                            m_df1.index = m_df1.index.set_levels(
                                 reindexed,
                                 level=0,
-                                inplace=True,
                             )
                         df0copy = m_df0.copy()
                         try:

@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import asyncio
+import functools
 from ..workbench.em_framework.ema_distributed import AsyncDistributedEvaluator
 
 from ..workbench.util import get_module_logger
@@ -52,7 +53,7 @@ class AsyncExperimentalDesign:
 		self._tasks = []
 		for fut, ilocs in zip(evaluator.futures,evaluator.futures_ilocs):
 			t = asyncio.create_task(fut)
-			t.add_done_callback(self._update_storage)
+			t.add_done_callback(functools.partial(self._update_storage, ilocs=ilocs))
 			self._tasks.append(t)
 			self._status.iloc[ilocs] = 'queued'
 			hold = 0
@@ -62,12 +63,17 @@ class AsyncExperimentalDesign:
 		_logger.info("AsyncExperimentalDesign.run dispatching task complete")
 		return self._tasks
 
-	def _update_storage(self, fut):
+	def _update_storage(self, fut, ilocs):
+		if fut.cancelled() or fut.exception() is not None:
+			# mark these as failed, so nothing waits forever for their results
+			self._status.iloc[ilocs] = 'failed'
+			_logger.error("a batch of experiments failed", exc_info=None if fut.cancelled() else fut.exception())
+			return
 		ilocs = []
 		for i in fut.result():
 			ilocs.append(i[0])
 			for k,v in i[1].items():
-				self._storage[k].values[i[0]] = v
+				self._storage.iloc[i[0], self._storage.columns.get_loc(k)] = v
 			self._status.iloc[i[0]] = i[2] or 'done'
 		# SQLite DB handles are stripped from the model on the workers
 		# to prevent database locks from concurrent write attempts
@@ -151,6 +157,10 @@ class AsyncExperimentalDesign:
 		def _is_running():
 			return (self._status == 'queued').any() or (self._status == 'pending').any()
 		while _is_running():
+			if self.task is not None and self.task.done():
+				# if dispatching the experiments failed they will never
+				# finish, so raise that error instead of waiting forever
+				self.task.result()
 			await asyncio.sleep(1)
 		if (self._status != 'done').any():
 			import warnings

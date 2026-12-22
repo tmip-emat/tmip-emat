@@ -9,7 +9,7 @@ from .multioutput import MultiOutputRegressor
 from sklearn.utils.metaestimators import _BaseComposition
 from sklearn.utils import Bunch
 
-class BoostedRegressor(_BaseComposition, RegressorMixin, FrameableMixin, CrossValMixin):
+class BoostedRegressor(RegressorMixin, _BaseComposition, FrameableMixin, CrossValMixin):
 	"""
 	A stack of regressors.
 
@@ -100,7 +100,7 @@ class BoostedRegressor(_BaseComposition, RegressorMixin, FrameableMixin, CrossVa
 			self.estimators_.append(e_)
 			if n+1 < len(self.estimators):
 				if self._use_cv_predict_n(n):
-					Y_ = Y_ - self._post_predict(X,cross_val_predict(e_,X))
+					Y_ = Y_ - self._post_predict(X,cross_val_predict(e_, X, Y_))
 				else:
 					Y_ = Y_ - self._post_predict(X,e_.predict(X))
 		return self

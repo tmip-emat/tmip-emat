@@ -231,7 +231,7 @@ def make_parameter(
 
     ptype = standardize_parameter_type(ptype)
 
-    if ptype is 'constant':
+    if ptype == 'constant':
         if dist_.get('name') is None:
             dist_['name'] = 'constant'
         if dist_.get('name') != 'constant':
@@ -1000,7 +1000,7 @@ class OLD_Parameter:
         if self.dist is not None and not isinstance(self.dist, Mapping):
             raise TypeError(f'dist must be a dict for {self.name}, not {type(self.dist)}')
 
-        if self.ptype is 'constant':
+        if self.ptype == 'constant':
             if self.dist is None:
                 self.dist = {'name': 'constant'}
             if self.dist.get('name') != 'constant':

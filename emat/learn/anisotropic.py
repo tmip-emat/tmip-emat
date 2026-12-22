@@ -133,14 +133,14 @@ class AnisotropicGaussianProcessRegressor(
 			if y_std is not None:
 				try:
 					y_std *= self.standardize_Y[None, :]
-				except IndexError:
+				except (IndexError, TypeError):
 					y_std *= self.standardize_Y
 			if y_cov is not None:
 				raise NotImplementedError()
 
 		y_hat = self._post_predict(X, y_hat)
 		if y_std is not None:
-			y_std = self._post_predict(X, y_hat)
+			y_std = self._post_predict(X, y_std)
 
 		if y_std is not None:
 			return y_hat, y_std

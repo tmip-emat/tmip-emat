@@ -228,7 +228,7 @@ def _in_box(x, boxlim):
     logical = logical.all(axis=1)
 
     # TODO:: how to speed this up
-    for column, values in x.select_dtypes(exclude=[np.number, bool]).iteritems():
+    for column, values in x.select_dtypes(exclude=[np.number, bool]).items():
         entries = boxlim.loc[0, column]
         try:
             entries_set = set(entries)
@@ -315,11 +315,11 @@ def _calculate_quasip(x, y, box, Hbox, Tbox):
 
     p = Hj / Tj
 
-    Hbox = round(Hbox)
-    Tbox = round(Tbox)
+    Hbox = int(round(Hbox))
+    Tbox = int(round(Tbox))
 
     # force one sided
-    qp = sp.stats.binom_test(Hbox, Tbox, p, alternative='greater')  # @UndefinedVariable
+    qp = sp.stats.binomtest(Hbox, Tbox, p, alternative='greater').pvalue
 
     return qp
 
@@ -801,13 +801,13 @@ class OutputFormatterMixin(object):
                 values = box.loc[:, unc]
                 values = values.rename({0: 'min', 1: 'max'})
                 if values['min'] == self.x[unc].min():
-                    df_boxes.loc[unc][(index[i], 'min')] = np.nan
+                    df_boxes.loc[unc, (index[i], 'min')] = np.nan
                 else:
-                    df_boxes.loc[unc][(index[i], 'min')] = values['min']
+                    df_boxes.loc[unc, (index[i], 'min')] = values['min']
                 if values['max'] == self.x[unc].max():
-                    df_boxes.loc[unc][(index[i], 'max')] = np.nan
+                    df_boxes.loc[unc, (index[i], 'max')] = np.nan
                 else:
-                    df_boxes.loc[unc][(index[i], 'max')] = values['max']
+                    df_boxes.loc[unc, (index[i], 'max')] = values['max']
 
         if include_stats:
             df_stats = self.stats_to_dataframe()
@@ -823,7 +823,8 @@ class OutputFormatterMixin(object):
 
         index = pd.Index(['box {}'.format(i) for i in range(len(stats))])
 
-        return pd.DataFrame(stats, index=index).drop(columns=['res dim names'])
+        return pd.DataFrame(stats, index=index).drop(
+            columns=['res dim names'], errors='ignore')
 
     def show_boxes(self, together=False):
         '''display boxes

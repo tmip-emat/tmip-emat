@@ -17,13 +17,18 @@ def feature_concat(*args):
 		while not isinstance(args[ref], pandas.DataFrame):
 			ref += 1
 		ix = args[ref].index
-		return pandas.concat([pandas.DataFrame(a, index=ix) for a in args], axis=1)
+		return pandas.concat([
+			a if isinstance(a, pandas.DataFrame)
+			# all feature names need to be strings
+			else pandas.DataFrame(a, index=ix).add_prefix(f'_arg{n}_')
+			for n, a in enumerate(args)
+		], axis=1)
 	return numpy.concatenate(args, axis=1)
 
 
 class StackedSingleTargetRegressor(
-		BaseEstimator,
 		RegressorMixin,
+		BaseEstimator,
 		CrossValMixin,
 		FrameableMixin,
 ):
@@ -76,6 +81,8 @@ class StackedSingleTargetRegressor(
 
 		self.estimator1_ = MultiOutputRegressor(self.estimator1)
 		Y_cv = cross_val_predict(self.estimator1_, X, Y, cv=self.cv)
+		# label these the same as the first stage predictions made in `predict`
+		Y_cv = self._post_predict(X, Y_cv)
 		self.estimator1_.fit(X, Y)
 
 		self.estimator2_ = MultiOutputRegressor(

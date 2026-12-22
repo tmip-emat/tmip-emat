@@ -11,7 +11,6 @@ import matplotlib.gridspec as gridspec
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import scipy.stats.kde as kde
 from scipy.stats import gaussian_kde, scoreatpercentile
 
 import seaborn as sns
@@ -498,7 +497,7 @@ def determine_kde(data,
     kde_y = np.linspace(ymin, ymax, size_kde)
 
     try:
-        kde_x = kde.gaussian_kde(data)
+        kde_x = gaussian_kde(data)
         kde_x = kde_x.evaluate(kde_y)
 #         grid = GridSearchCV(KernelDensity(kernel='gaussian'),
 #                             {'bandwidth': np.linspace(ymin, ymax, 20)},
@@ -772,7 +771,7 @@ def prepare_data(experiments, outcomes, outcomes_to_show=None,
                                 "trying to group on index"))
             else:
                 column_to_group_by = experiments[group_by]
-                if (column_to_group_by.dtype == np.object) or\
+                if (column_to_group_by.dtype == object) or\
                         (column_to_group_by.dtype == 'category'):
                     grouping_specifiers = set(column_to_group_by)
                 else:

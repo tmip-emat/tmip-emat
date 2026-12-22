@@ -5,7 +5,6 @@ import re
 import pandas as pd
 import numpy as np
 import shutil
-from distutils.dir_util import copy_tree
 
 from .core_files import FilesCoreModel, TableParser, MappingParser, loc, key
 from ... import package_file
@@ -21,10 +20,10 @@ class ReplacementOfNumber:
 	numbr = r"([-+]?\d*\.?\d*[eE]?[-+]?\d*|\d+\/\d+)"  # matches any number representation
 	def __init__(self, varname, assign_operator=":", logger=None):
 		self.varname = varname
-		self.regex = re.compile(f"({varname}\s*{assign_operator}\s*)({self.numbr})")
+		self.regex = re.compile(rf"({varname}\s*{assign_operator}\s*)({self.numbr})")
 		self.logger = logger
 	def sub(self, value, s):
-		s, n = self.regex.subn(f"\g<1>{value}", s)
+		s, n = self.regex.subn(rf"\g<1>{value}", s)
 		if self.logger is not None:
 			self.logger.info(f"For '{self.varname}': {n} substitutions made")
 		return s
@@ -36,10 +35,10 @@ class ReplacementOfString:
 	"""
 	def __init__(self, varname, assign_operator=":", logger=None):
 		self.varname = varname
-		self.regex = re.compile(f"({varname}\s*{assign_operator}\s*)([^#\n]*)(#.*)?", flags=re.MULTILINE)
+		self.regex = re.compile(rf"({varname}\s*{assign_operator}\s*)([^#\n]*)(#.*)?", flags=re.MULTILINE)
 		self.logger = logger
 	def sub(self, value, s):
-		s, n = self.regex.subn(f"\g<1>{value}  \g<3>", s)
+		s, n = self.regex.subn(rf"\g<1>{value}  \g<3>", s)
 		if self.logger is not None:
 			self.logger.info(f"For '{self.varname}': {n} substitutions made")
 		return s
@@ -57,9 +56,10 @@ class RoadTestFileModel(FilesCoreModel):
 		# Initialize the working directory of the files-based model.
 		# Depending on how large your core model is, you may or may
 		# not want to be copying the whole thing.
-		copy_tree(
+		shutil.copytree(
 			package_file('examples','road-test-files'),
 			os.path.join(self.master_directory.name, "road-test-files"),
+			dirs_exist_ok=True,
 		)
 
 		# Housekeeping for this example:
@@ -215,8 +215,9 @@ class RoadTestFileModel(FilesCoreModel):
 		"""
 		if model_results_path is None:
 			model_results_path = self.get_experiment_archive_path(experiment_id)
-		copy_tree(
+		shutil.copytree(
 			os.path.join(self.master_directory.name, "road-test-files"),
 			model_results_path,
+			dirs_exist_ok=True,
 		)
 

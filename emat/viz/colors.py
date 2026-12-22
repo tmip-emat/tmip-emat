@@ -94,9 +94,9 @@ color_names = {
 def interpret_color(colorstring):
 	if isinstance(colorstring, str):
 		rgb_parse = re.compile(
-			"^(rgb)?\(?([01]?\d\d?|2[0-4]\d|25[0-5])"
-			"(\W+)([01]?\d\d?|2[0-4]\d|25[0-5])"
-			"\W+(([01]?\d\d?|2[0-4]\d|25[0-5])\)?)$"
+			r"^(rgb)?\(?([01]?\d\d?|2[0-4]\d|25[0-5])"
+			r"(\W+)([01]?\d\d?|2[0-4]\d|25[0-5])"
+			r"\W+(([01]?\d\d?|2[0-4]\d|25[0-5])\)?)$"
 		)
 		try:
 			cci = rgb_parse.findall(colorstring)[0]

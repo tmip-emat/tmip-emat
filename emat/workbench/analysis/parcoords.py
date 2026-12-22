@@ -101,7 +101,7 @@ def setup_parallel_plot(labels, minima, maxima, formatter=None, fs=14, rot=90):
 
     # add the tick labels to the rightmost spine
     for tick in ax.yaxis.get_major_ticks():
-        tick.label2On = True
+        tick.label2.set_visible(True)
 
     # stack the subplots together
     plt.subplots_adjust(wspace=0)
@@ -123,8 +123,12 @@ def get_limits(data):
 
     '''
     def limits(x):
-        if x.dtype == 'object':
-            return pd.Series([set(x), set(x)])
+        if isinstance(x.dtype, CategoricalDtype):
+            cats = list(x.cat.categories)
+            return pd.Series([cats, cats])
+        elif x.dtype == 'object':
+            cats = list(x.unique())
+            return pd.Series([cats, cats])
         else:
             return pd.Series([x.min(), x.max()])
 
@@ -175,18 +179,18 @@ class ParallelAxes(object):
         self.fontsize = fontsize
 
         # recode data
-        for column, dtype in limits.dtypes.iteritems():
+        for column, dtype in limits.dtypes.items():
             if dtype == 'object':
                 cats = limits[column][0]
                 self.recoding[column] = CategoricalDtype(categories=cats,
                                                          ordered=False)
-                limits.ix[:, column] = [0, len(cats) - 1]
+                self.limits[column] = [0, len(cats) - 1]
 
         self.normalizer = preprocessing.MinMaxScaler()
         self.normalizer.fit(self.limits)
 
         fig, axes, ticklabels = setup_parallel_plot(
-                        self.axis_labels, limits.min(), limits.max(),
+                        self.axis_labels, self.limits.min(), self.limits.max(),
                         fs=self.fontsize, rot=rot, formatter=formatter)
         self.fig = fig
         self.axes = axes

@@ -249,12 +249,12 @@ class ExplorerThresholds(ExplorerPane):
 				elif i_dtype == 'cat':
 					current_setting = clusterdef.get(i, self.scope.get_cat_values(i))
 					controller.set_value(*current_setting)
-					t = numpy.in1d(self.joint_data[i], list(current_setting))
+					t = numpy.isin(self.joint_data[i], list(current_setting))
 					self.joint_filters.loc[:, i] = t
 				elif i_dtype == 'bool':
 					current_setting = clusterdef.get(i, [False, True])
 					controller.set_value(*current_setting)
-					t = numpy.in1d(self.joint_data[i], list(current_setting))
+					t = numpy.isin(self.joint_data[i], list(current_setting))
 					self.joint_filters.loc[:, i] = t
 
 				else: # set option pickers
@@ -370,7 +370,7 @@ class ExplorerThresholds(ExplorerPane):
 		elif isinstance(owner, MultiToggleButtons):
 			current_setting = owner.value
 			i = owner.description
-			t = numpy.in1d(self.joint_data[i], list(current_setting))
+			t = numpy.isin(self.joint_data[i], list(current_setting))
 			self.joint_filters.loc[:, i] = t
 			self._box_universe[self._box_name].replace_allowed_set(i, current_setting)
 

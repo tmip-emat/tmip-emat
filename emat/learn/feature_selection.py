@@ -3,6 +3,7 @@ import numpy
 import pandas
 from sklearn.feature_selection import SelectKBest as _SelectKBest
 from sklearn.utils import check_array, safe_mask
+from sklearn.utils.validation import validate_data
 
 from sklearn.base import BaseEstimator, clone, TransformerMixin
 from sklearn.feature_selection import SelectorMixin
@@ -64,7 +65,7 @@ class SelectorMixinNoZeroWarn(SelectorMixin):
 		return X[:, safe_mask(X, mask)]
 
 
-class SelectUniqueColumns(BaseEstimator, SelectorMixin):
+class SelectUniqueColumns(SelectorMixin, BaseEstimator):
 
 	def __init__(self):
 		super().__init__()
@@ -85,6 +86,8 @@ class SelectUniqueColumns(BaseEstimator, SelectorMixin):
 		-------
 		self
 		"""
+		# record the number and names of the features, but leave X as it is
+		validate_data(self, X, skip_check_array=True)
 		_, self.mask_ = drop_deficient_columns(X)
 		return self
 
@@ -218,7 +221,7 @@ def _drop_duplicate_columns(df):
 		return df.values
 
 
-class SelectKBestPolynomialFeatures(BaseEstimator):
+class SelectKBestPolynomialFeatures(TransformerMixin, BaseEstimator):
 	"""
 	Select best polynomial features according to the k highest scores.
 

@@ -168,7 +168,7 @@ class DistributedEvaluator(BaseEvaluator):
 		self.plugin = ModelPlugin(self._msis)
 
 		if self.client and not asynchronous:
-			self.client.register_worker_plugin(self.plugin)
+			self.client.register_plugin(self.plugin)
 
 	def initialize(self):
 		pass
@@ -290,5 +290,5 @@ async def AsyncDistributedEvaluator(
 		asynchronous=True,
 	)
 
-	await self.client.register_worker_plugin(self.plugin)
+	await self.client.register_plugin(self.plugin)
 	return self
