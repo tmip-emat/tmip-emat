@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 import os
+import shutil
 import pandas as pd
 import numpy as np
 import pytest
@@ -525,13 +526,13 @@ def test_deduplicate_indexes():
     np.testing.assert_array_equal(r_df.to_numpy(), testing_df.to_numpy())
 
 
-def test_version_warning():
+def test_version_warning(tmp_path):
     from emat.exceptions import DatabaseVersionWarning
 
-    print(os.getcwd())
+    # opening the file modifies it, so work on a copy
     test_dir = os.path.dirname(__file__)
-    db_file = os.path.join(test_dir, "require_version_999.sqldb")
-    assert os.path.exists(db_file)
+    db_file = os.path.join(tmp_path, "require_version_999.sqldb")
+    shutil.copyfile(os.path.join(test_dir, "require_version_999.sqldb"), db_file)
     with pytest.warns(DatabaseVersionWarning):
         db = emat.SQLiteDB(db_file)
 
