@@ -2,7 +2,9 @@
 from .opening import open_file_writer
 
 import os
+import io
 import gzip
+import pandas
 try:
 	import cloudpickle as pickle
 except ImportError:
@@ -83,7 +85,12 @@ def load(filename):
 	except:
 		pass
 
-	return pickle.loads(content)
+	try:
+		return pickle.loads(content)
+	except (ImportError, AttributeError, TypeError):
+		# Files saved with older versions of pandas can refer to classes that no
+		# longer exist (e.g. Int64Index), which pandas knows how to translate.
+		return pandas.read_pickle(io.BytesIO(content), compression=None)
 
 
 def cache(filename, function, *args, **kwargs):

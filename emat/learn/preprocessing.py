@@ -35,7 +35,7 @@ class PolynomialFeatures(_PolynomialFeatures):
 	powers_ : array, shape (n_output_features, n_input_features)
 	    powers_[i, j] is the exponent of the jth input in the ith output.
 
-	n_input_features_ : int
+	n_features_in_ : int
 	    The total number of input features.
 
 	n_output_features_ : int
@@ -57,12 +57,12 @@ class PolynomialFeatures(_PolynomialFeatures):
 			y = super().transform(X)
 		except:
 			print(X.shape)
-			print(self.n_input_features_)
+			print(self.n_features_in_)
 			raise
 		if isinstance(X, pandas.DataFrame):
 			return pandas.DataFrame(
 				data=y,
 				index=X.index,
-				columns=self.get_feature_names(X.columns),
+				columns=self.get_feature_names_out(X.columns),
 			)
 		return y

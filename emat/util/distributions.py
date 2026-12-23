@@ -1,8 +1,13 @@
 
 
+import numpy as np
 from scipy.stats import *
-from scipy._lib._util import _lazyselect
+from scipy.stats import trapezoid
 from scipy.stats._distn_infrastructure import rv_frozen
+
+# Alias for the name that scipy used before version 1.14, as existing
+# scope files may refer to this distribution by its old name.
+trapz = trapezoid
 
 
 def get_bounds(rv):
@@ -231,38 +236,26 @@ class truncated:
 		)
 
 	def cdf(self, x):
-		r = _lazyselect([x < self.lower_bound,
-						 self.lower_bound <= x <= self.upper_bound,
-						 x > self.upper_bound],
-						[lambda x: 0,
-						 lambda x: ((self.frozen_dist.cdf(x)-self.mass_below_lower_bound)
-									*self.untruncated_mass),
-						 lambda x: 1],
-						(x, ))
-		return r
+		x = np.asarray(x)
+		r = (self.frozen_dist.cdf(x) - self.mass_below_lower_bound) / self.untruncated_mass
+		return np.clip(r, 0.0, 1.0)[()]
 
 	def sf(self, x):
 		return 1-self.cdf(x)
 
 	def pdf(self, x):
-		r = _lazyselect([x < self.lower_bound,
-						 (self.lower_bound <= x) & (x <= self.upper_bound),
-						 x > self.upper_bound],
-						[lambda x: 0,
-						 lambda x: self.frozen_dist.pdf(x)/self.untruncated_mass,
-						 lambda x: 0],
-						(x, ))
-		return r
+		x = np.asarray(x)
+		inside = (self.lower_bound <= x) & (x <= self.upper_bound)
+		return np.where(inside, self.frozen_dist.pdf(x)/self.untruncated_mass, 0.0)[()]
 
 	def logpdf(self, x):
-		r = _lazyselect([x < self.lower_bound,
-						 (self.lower_bound <= x) & (x <= self.upper_bound),
-						 x > self.upper_bound],
-						[lambda x: 0,
-						 lambda x: self.frozen_dist.logpdf(x)-np.log(self.untruncated_mass),
-						 lambda x: 0],
-						(x, ))
-		return r
+		x = np.asarray(x)
+		inside = (self.lower_bound <= x) & (x <= self.upper_bound)
+		return np.where(
+			inside,
+			self.frozen_dist.logpdf(x)-np.log(self.untruncated_mass),
+			-np.inf,
+		)[()]
 
 	def stats(self):
 		raise NotImplementedError("not implemented for truncated")

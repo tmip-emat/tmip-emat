@@ -655,9 +655,9 @@ class MetaModel:
         return pandas.DataFrame(
             [
                 est.kernel_.length_scale
-                for est in self.regression.step1.estimators_
+                for est in self.regression.gpr.estimators_
             ],
-            index=self.regression.Y_columns,
+            index=self.output_sample.columns,
             columns=self.input_sample.columns,
         ).T
 
@@ -808,7 +808,7 @@ class MetaModel:
             debug_x, debug_y = debug
             mwd = minimum_weighted_distance(
                 self.input_sample,
-                possible_experiments,
+                possible_experiments_processed,
                 dimension_weights
             )
 

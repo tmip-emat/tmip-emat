@@ -4,7 +4,7 @@ this is a first draft for wrapping the vensim dll in a pythonic way
 
 by default it is assumed the dll is readily available. If this generates an
 VensimError, you have to find the location of the dll and either copy it to
-C:\Windows\System32 and/or C:\Windows\SysWOW64, or use::
+C:\\Windows\\System32 and/or C:\\Windows\\SysWOW64, or use::
 
     vensim = ctypes.windll.LoadLibrary('location of dll')
 
@@ -56,7 +56,7 @@ except WindowsError:
 
 try:
     vensim_double = ctypes.windll.LoadLibrary(
-        'C:\Windows\SysWOW64\VdpDLL32.dll')
+        r'C:\Windows\SysWOW64\VdpDLL32.dll')
 except AttributeError:
     vensim_double = None
 except WindowsError:
@@ -373,7 +373,7 @@ def get_varnames(filter='*', vartype=0):  # @ReservedAssignment
     Parameters
     ----------
     filter : str
-             selection filter, use \* for all.
+             selection filter, use \\* for all.
     vartype : int
               variable type to retrieve. See table
 

@@ -356,7 +356,13 @@ class FilesCoreModel(AbstractCoreModel):
 		db = getattr(self, 'db', None)
 		run_id = getattr(self, 'run_id', None)
 		if run_id is None:
-			if db is not None:
+			if experiment_id is False:
+				# The design being run is not stored in any database, so
+				# there is no experiment to link this run to.
+				import uuid
+				experiment_id = None
+				run_id = uuid.uuid4()
+			elif db is not None:
 				run_id, experiment_id = self.db.new_run_id(
 					self.scope.name, params, experiment_id=experiment_id
 				)

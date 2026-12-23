@@ -26,7 +26,7 @@ def EnsembleRegressorChain(
 	ensemble = []
 	for n in range(n_chains):
 		e = RegressorChain(
-			base_estimator=base_estimator,
+			base_estimator,
 			order='random',
 			random_state=n,
 		)

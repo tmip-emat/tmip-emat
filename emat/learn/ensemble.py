@@ -13,7 +13,11 @@ class VotingRegressor(
 
 	def fit(self, X, y, sample_weight=None):
 		self._pre_fit(X, y)
-		super().fit(X, y, sample_weight=sample_weight)
+		fit_params = {}
+		if sample_weight is not None:
+			fit_params['sample_weight'] = sample_weight
+		# Bypass the direct parent's fit method, which rejects multiple targets.
+		return super(_VotingRegressor, self).fit(X, y, **fit_params)
 
 	def _predict(self, X):
 		"""Collect results from clf.predict calls. """

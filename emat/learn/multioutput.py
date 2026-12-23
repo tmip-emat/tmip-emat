@@ -9,10 +9,15 @@ from .model_selection import CrossValMixin
 from sklearn.multioutput import _partial_fit_estimator, _fit_estimator
 from sklearn.base import BaseEstimator, RegressorMixin, is_classifier, clone
 from sklearn.utils import check_array, check_X_y, check_random_state
-from sklearn.utils.metaestimators import if_delegate_has_method
+from sklearn.utils.metaestimators import available_if
 from sklearn.utils.validation import check_is_fitted, has_fit_parameter
 from sklearn.utils.multiclass import check_classification_targets
-from sklearn.utils._joblib import Parallel, delayed
+from joblib import Parallel, delayed
+
+
+def _estimators_have_partial_fit(self):
+	return all(hasattr(e, 'partial_fit') for e in self.estimators)
+
 
 class CompositeCVMixin:
 
@@ -90,7 +95,7 @@ class MultiOutputEstimatorDiverse(BaseEstimator, CompositeCVMixin, metaclass=ABC
 		self.estimators = estimators
 		self.n_jobs = n_jobs
 
-	@if_delegate_has_method('estimators')
+	@available_if(_estimators_have_partial_fit)
 	def partial_fit(self, X, y, classes=None, sample_weight=None):
 		"""Incrementally fit the model to data.
 		Fit a separate model for each output variable.
@@ -135,6 +140,11 @@ class MultiOutputEstimatorDiverse(BaseEstimator, CompositeCVMixin, metaclass=ABC
 				raise ValueError(f"Underlying estimator {i} does not support"
 								 " sample weights.")
 
+		if sample_weight is not None:
+			partial_fit_params = {'sample_weight': sample_weight}
+		else:
+			partial_fit_params = None
+
 		first_time = not hasattr(self, 'estimators_')
 
 		self.estimators_ = Parallel(n_jobs=self.n_jobs)(
@@ -142,7 +152,7 @@ class MultiOutputEstimatorDiverse(BaseEstimator, CompositeCVMixin, metaclass=ABC
 				self.estimators_[i] if not first_time else self.estimators[i],
 				X, y[:, i],
 				classes[i] if classes is not None else None,
-				sample_weight, first_time) for i in range(y.shape[1]))
+				partial_fit_params, first_time) for i in range(y.shape[1]))
 		return self
 
 	def fit(self, X, y, sample_weight=None):
@@ -224,13 +234,16 @@ class MultiOutputEstimatorDiverse(BaseEstimator, CompositeCVMixin, metaclass=ABC
 
 		return np.asarray(y).T
 
-	def _more_tags(self):
-		return {'multioutput_only': True}
+	def __sklearn_tags__(self):
+		tags = super().__sklearn_tags__()
+		tags.target_tags.single_output = False
+		tags.target_tags.multi_output = True
+		return tags
 
 
 class MultiOutputRegressorDiverse(
-	MultiOutputEstimatorDiverse,
 	RegressorMixin,
+	MultiOutputEstimatorDiverse,
 	FrameableMixin,
 	CrossValMixin,
 ):
@@ -266,7 +279,7 @@ class MultiOutputRegressorDiverse(
 	def __init__(self, estimators, n_jobs=None):
 		super().__init__(estimators, n_jobs)
 
-	@if_delegate_has_method('estimators')
+	@available_if(_estimators_have_partial_fit)
 	def partial_fit(self, X, y, sample_weight=None):
 		"""Incrementally fit the model to data.
 		Fit a separate model for each output variable.
@@ -288,7 +301,7 @@ class MultiOutputRegressorDiverse(
 		-------
 		self : object
 		"""
-		super().partial_fit(
+		return super().partial_fit(
 			X, y, sample_weight=sample_weight)
 
 	def fit(self, X, y, sample_weight=None):

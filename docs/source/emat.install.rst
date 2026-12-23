@@ -20,7 +20,7 @@ source code is recommended.
 
 .. note::
 
-	TMIP-EMAT is compatible *only* with Python version 3.6 or later.
+	TMIP-EMAT is compatible *only* with Python versions 3.11 through 3.13.
 
 **Core Model Configuration**
 
