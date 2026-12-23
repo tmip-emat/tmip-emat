@@ -5,7 +5,6 @@ Module for outcome classes
 import abc
 import collections
 import numbers
-import six
 
 import pandas
 
@@ -68,8 +67,8 @@ class AbstractOutcome(Variable):
         if function is not None and not callable(function):
             raise ValueError('function must be a callable')
         if variable_name:
-            if (not isinstance(variable_name, six.string_types)) and (
-                    not all(isinstance(elem, six.string_types) for elem in variable_name)):
+            if (not isinstance(variable_name, str)) and (
+                    not all(isinstance(elem, str) for elem in variable_name)):
                 raise ValueError(
                     'variable name must be a string or list of strings')
         if expected_range is not None and len(expected_range) != 2:
@@ -318,12 +317,12 @@ class Constraint(ScalarOutcome):
         assert callable(function)
         if not parameter_names:
             parameter_names = []
-        elif isinstance(parameter_names, six.string_types):
+        elif isinstance(parameter_names, str):
             parameter_names = [parameter_names]
 
         if not outcome_names:
             outcome_names = []
-        elif isinstance(outcome_names, six.string_types):
+        elif isinstance(outcome_names, str):
             outcome_names = [outcome_names]
 
         variable_names = parameter_names + outcome_names
@@ -372,7 +371,7 @@ def create_outcomes(outcomes, **kwargs):
 
     '''
 
-    if isinstance(outcomes, six.string_types):
+    if isinstance(outcomes, str):
         outcomes = pandas.read_csv(outcomes, **kwargs)
     elif not isinstance(outcomes, pandas.DataFrame):
         outcomes = pandas.DataFrame.from_dict(outcomes)

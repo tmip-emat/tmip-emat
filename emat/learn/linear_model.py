@@ -80,6 +80,7 @@ class LinearRegression(_LinearRegression, FrameableMixin, CrossValMixin):
 				sse = sse.reshape(1,)
 
 			self.sse_ = sse
+			sse = numpy.asarray(sse)
 
 			if self.fit_intercept:
 				if not isinstance(X, pandas.DataFrame):
@@ -256,7 +257,6 @@ def LinearRegression_KRangeBestPoly(
 			]),
 			cv=cv,
 			param_grid={'KBestPoly__k': range(k_min, k_max+1)},
-			iid=False,
 		),
 		n_jobs=n_jobs,
 	)

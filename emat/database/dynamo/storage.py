@@ -1137,7 +1137,7 @@ class DynamoDB(Database):
         if runs is None and len(result):
             try:
                 df = result.reset_index()
-                df["_run_timestamp_"] = df[["run_id"]].applymap(uuid_time)
+                df["_run_timestamp_"] = df[["run_id"]].map(uuid_time)
                 df = df.sort_values(by="_run_timestamp_")
                 df = df.drop_duplicates(subset=self.exid, keep='last')
                 df = df.set_index([self.exid, 'run_id'])
@@ -1591,7 +1591,7 @@ class DynamoDB(Database):
         ])
         _logger.debug("reindex_duplicates")
         from .serialization import TypeSerializer, TypeDeserializer
-        combined_experiments = combined_experiments.applymap(
+        combined_experiments = combined_experiments.map(
             lambda x: TypeDeserializer().deserialize(TypeSerializer().serialize(x))
         )
         combined_experiments_reindexed = reindex_duplicates(combined_experiments)

@@ -1,32 +1,27 @@
 
+import pandas
+
 from emat.viz import scatter_graphs, scatter_graphs_2
 from emat.viz.scatter import ScatterMass
 from IPython.display import HTML, display, display_html
 
 
-def _shorten_category_names(scope, experiment_results, original_cats):
+def _shorten_category_names(scope, experiment_results):
+	"""
+	Replace category names with their abbreviations, where the scope defines them.
+
+	The changes are made on a shallow copy, so the original data is not modified.
+	"""
+	experiment_results = experiment_results.copy(deep=False)
 	for k in scope.get_all_names():
 		abbrev = getattr(scope[k], 'abbrev', {})
-		if k in experiment_results.columns:
-			try:
-				is_cat = experiment_results[k].dtype == 'category'
-			except TypeError:
-				is_cat = False
-			if is_cat:
-				original_cats[k] = experiment_results[k].cat.categories
-				experiment_results[k].cat.categories = [abbrev.get(i, i) for i in experiment_results[k].cat.categories]
-	return experiment_results, original_cats
-
-
-def _restore_category_names(experiment_results, original_cats):
-	for k, v in original_cats.items():
-		try:
-			experiment_results[k].cat.categories = v
-		except:
-			print(k)
-			print(experiment_results[k].cat.categories)
-			print(v)
-			raise
+		if abbrev and k in experiment_results.columns:
+			column = experiment_results[k]
+			if isinstance(column.dtype, pandas.CategoricalDtype):
+				experiment_results[k] = column.cat.rename_categories(
+					[abbrev.get(i, i) for i in column.cat.categories]
+				)
+	return experiment_results
 
 
 def display_experiments(
@@ -105,41 +100,36 @@ def display_experiments(
 	elif rows == 'uncertainties':
 		rows = scope.get_uncertainty_names()
 	
-	original_cats = {}
-	try:
-		experiment_results, original_cats = _shorten_category_names(scope, experiment_results, original_cats)
+	experiment_results = _shorten_category_names(scope, experiment_results)
 
-		figures = {}
-		for row in rows:
-			try:
-				fig = scatter_graphs(
-					row,
-					experiment_results,
-					scope=scope,
-					render=render,
-					use_gl=use_gl,
-					mass=mass,
-					contrast=columns,
-				)
-			except KeyError:
-				continue
-			try:
-				fig.update_layout(height=250)
-			except KeyboardInterrupt:
-				raise
-			except:
-				pass
-			if return_figures:
-				figures[row] = fig
-			else:
-				display_html(f'<h4 title="{scope.get_description(row)}">{scope.shortname(row)}</h4>', raw=True)
-				display(fig)
-
+	figures = {}
+	for row in rows:
+		try:
+			fig = scatter_graphs(
+				row,
+				experiment_results,
+				scope=scope,
+				render=render,
+				use_gl=use_gl,
+				mass=mass,
+				contrast=columns,
+			)
+		except KeyError:
+			continue
+		try:
+			fig.update_layout(height=250)
+		except KeyboardInterrupt:
+			raise
+		except:
+			pass
 		if return_figures:
-			return figures
+			figures[row] = fig
+		else:
+			display_html(f'<h4 title="{scope.get_description(row)}">{scope.shortname(row)}</h4>', raw=True)
+			display(fig)
 
-	finally:
-		_restore_category_names(experiment_results, original_cats)
+	if return_figures:
+		return figures
 
 
 
@@ -240,34 +230,27 @@ def contrast_experiments(
 	# if measures is None:
 	# 	measures = scope.get_measure_names()
 
-	original_cats1 = {}
-	original_cats2 = {}
-	try:
-		experiments_1, original_cats1 = _shorten_category_names(scope, experiments_1, original_cats1)
-		experiments_2, original_cats2 = _shorten_category_names(scope, experiments_2, original_cats2)
+	experiments_1 = _shorten_category_names(scope, experiments_1)
+	experiments_2 = _shorten_category_names(scope, experiments_2)
 
-		figures = {}
-		for row in rows:
-			if not return_figures:
-				display_html(f'<h4 title="{scope.get_description(row)}">{scope.shortname(row)}</h4>', raw=True)
-			fig = scatter_graphs_2(
-				row,
-				[experiments_1, experiments_2],
-				scope=scope,
-				render=render,
-				use_gl=use_gl,
-				mass=mass,
-				contrast=columns,
-				colors=colors,
-			)
-			if return_figures:
-				figures[row] = fig
-			else:
-				display(fig)
-
+	figures = {}
+	for row in rows:
+		if not return_figures:
+			display_html(f'<h4 title="{scope.get_description(row)}">{scope.shortname(row)}</h4>', raw=True)
+		fig = scatter_graphs_2(
+			row,
+			[experiments_1, experiments_2],
+			scope=scope,
+			render=render,
+			use_gl=use_gl,
+			mass=mass,
+			contrast=columns,
+			colors=colors,
+		)
 		if return_figures:
-			return figures
+			figures[row] = fig
+		else:
+			display(fig)
 
-	finally:
-		_restore_category_names(experiments_1, original_cats1)
-		_restore_category_names(experiments_2, original_cats2)
+	if return_figures:
+		return figures

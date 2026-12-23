@@ -40,7 +40,8 @@ class FrameableMixin:
 					cols = self._Y_columns
 
 		if idx is not None or cols is not None:
-			if isinstance(cols, str):
+			if isinstance(cols, str) or (self._Y_columns is None and Yhat.ndim == 1):
+				# one-dimensional targets give one-dimensional predictions
 				try:
 					Yhat = pandas.Series(
 						Yhat,
@@ -55,7 +56,7 @@ class FrameableMixin:
 					Yhat = pandas.DataFrame(
 						Yhat,
 						index=idx,
-						columns=self._Y_columns,
+						columns=cols if cols is not None else self._Y_columns,
 					)
 				except ValueError:
 					if on_error == 'raise':

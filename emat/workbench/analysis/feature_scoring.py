@@ -198,6 +198,13 @@ def get_rf_feature_scores(x, y, mode=RuleInductionType.CLASSIFICATION,
     else:
         raise ValueError('{} not valid for mode'.format(mode))
 
+    if max_features == 'auto':
+        # scikit-learn removed the 'auto' alias; keep its historical meaning
+        if mode == RuleInductionType.CLASSIFICATION:
+            max_features = 'sqrt'
+        else:
+            max_features = 1.0
+
     forest = rfc(n_estimators=nr_trees,
                  criterion=criterion,
                  max_features=max_features,
@@ -355,6 +362,6 @@ def get_feature_scores_all(x, y, alg='extra trees',
         if complete is None:
             complete = fs.T
         else:
-            complete = complete.append(fs.T, sort=True)
+            complete = pd.concat([complete, fs.T], sort=True)
 
     return complete.T

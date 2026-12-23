@@ -23,7 +23,7 @@ More detailed instructions appear below.
 Installing Python
 -----------------
 
-To use TMIP-EMAT, you'll need to have Python 3.7 or later, plus a handful
+To use TMIP-EMAT, you'll need to have Python 3.11, 3.12, or 3.13, plus a handful
 of other useful statistical packages.  The easiest way to get the basics
 is to download and install the `Miniforge <https://github.com/conda-forge/miniforge?tab=readme-ov-file#install>`_
 version of Python. This comes with everything you'll need to get started,
@@ -33,7 +33,9 @@ that are available for Python.
 
 .. note::
 
-    TMIP-EMAT is compatible *only* with Python version 3.
+    Exporting figures as static images also requires a Chrome or Chromium
+    browser.  If you do not have one, running `plotly_get_chrome` in the
+    EMAT environment will install it.
 
 You should usually install Anaconda for the local user,
 which does not require administrator permissions.

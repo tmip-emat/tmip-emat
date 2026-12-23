@@ -35,7 +35,7 @@ def cross_validation_styling(scores):
 			return "bad"
 		return "{:.4f}".format(val)
 
-	return pd.DataFrame(scores).style.applymap(_color).format(_fmt)
+	return pd.DataFrame(scores).style.map(_color).format(_fmt)
 
 
 def feature_score_styling(scores, cmap='viridis'):

@@ -322,8 +322,10 @@ class PrimBox(prim.PrimBox):
                 colorscale=color_scale_,
                 showscale=True,
                 colorbar=dict(
-                    title="Number of Restricted Dimensions",
-                    titleside="right",
+                    title=dict(
+                        text="Number of Restricted Dimensions",
+                        side="right",
+                    ),
                     tickmode="array",
                     tickvals=colortickvals,
                     ticktext=colorticktext,

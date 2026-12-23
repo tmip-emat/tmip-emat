@@ -43,7 +43,7 @@ class Reporter(Elem):
 			caption_classes.add(i.attrib['larch_caption'])
 		for caption_class in caption_classes:
 			for n, i in enumerate(self.findall(f".//span[@larch_caption='{caption_class}']")): # 			for n, i in enumerate(self.findall(f".//span[@class='larch_{caption_class.lower().replace(' ','_')}_caption']")):
-				i.text = re.sub(f"{caption_class}(\s?[0-9]*):", f"{caption_class} {n+1}:", i.text, count=0, flags=0)
+				i.text = re.sub(rf"{caption_class}(\s?[0-9]*):", f"{caption_class} {n+1}:", i.text, count=0, flags=0)
 
 	def save(
 			self,

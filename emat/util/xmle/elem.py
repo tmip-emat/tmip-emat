@@ -189,10 +189,10 @@ class Elem(Element):
 		if isinstance(df, pandas.DataFrame):
 			return xml.etree.ElementTree.fromstring(df.to_html(**kwargs), parser=XMLParser(target=TreeBuilder(element_factory=cls)))
 		elif isinstance(df, pandas.io.formats.style.Styler):
-			render = df.render()
+			render = df.to_html()
 			render = re.sub(
 				r"colspan=([1234567890]*)>",
-				"colspan=\"\g<1>\">",
+				r'colspan="\g<1>">',
 				render, 0)
 			try:
 				return xml.etree.ElementTree.fromstring(f"<div>{render}</div>", parser=XMLParser(target=TreeBuilder(element_factory=cls)))

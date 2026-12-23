@@ -129,10 +129,10 @@ class CART(sdutil.OutputFormatterMixin):
         # we need to transform the structured array to a ndarray
         # we use dummy variables for each category in case of categorical
         # variables. Integers are treated as floats
-        dummies = pd.get_dummies(self.x, prefix_sep=self.sep)
+        dummies = pd.get_dummies(self.x, prefix_sep=self.sep, dtype=np.uint8)
         
         self.dummiesmap = {}
-        for column, values in x.select_dtypes(exclude=np.number).iteritems():
+        for column, values in x.select_dtypes(exclude=np.number).items():
             mapping = {str(entry):entry for entry in values.unique()}
             self.dummiesmap[column] = mapping
 

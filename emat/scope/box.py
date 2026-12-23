@@ -49,7 +49,7 @@ class GenericBox(MutableMapping, ABC):
 		for label, bounds in self.thresholds.items():
 			if label not in df.columns: continue
 			if isinstance(bounds, set):
-				within &= numpy.in1d(df[label], list(bounds))
+				within &= numpy.isin(df[label], list(bounds))
 			else:
 				if bounds.lowerbound is not None:
 					within &= (df[label] >= bounds.lowerbound)

@@ -6,7 +6,6 @@ from collections import UserDict
 from collections.abc import MutableMapping  # @UnusedImport
 
 import itertools
-import six
 
 from ..util import EMAError
 
@@ -42,7 +41,7 @@ class Counter:
         self._counter = itertools.count(startfrom)
 
     def __call__(self, *args):
-        return six.next(self._counter)
+        return next(self._counter)
 
 
 def representation(named_dict):
@@ -90,8 +89,8 @@ class NamedObjectMap:
         return len(self._data)
 
     def __getitem__(self, key):
-        if isinstance(key, six.integer_types):
-            for i, (_, v) in enumerate(six.iteritems(self._data)):
+        if isinstance(key, int):
+            for i, (_, v) in enumerate(self._data.items()):
                 if i == key:
                     return v
             raise KeyError(key)
@@ -102,9 +101,9 @@ class NamedObjectMap:
         if not isinstance(value, self.type):
             raise TypeError("can only add " + self.type.__name__ + " objects")
 
-        if isinstance(key, six.integer_types):
+        if isinstance(key, int):
             self._data = OrderedDict([(value.name, value) if i == key else (
-                k, v) for i, (k, v) in enumerate(six.iteritems(self._data))])
+                k, v) for i, (k, v) in enumerate(self._data.items())])
         else:
             if value.name != key:
                 raise ValueError(

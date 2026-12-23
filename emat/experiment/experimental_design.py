@@ -264,7 +264,7 @@ def design_experiments(
             design_u["____"] = 0
             design_l["____"] = 0
             design = pd.merge(design_u, design_l, on='____')
-            design.drop('____', 1, inplace=True)
+            design.drop(columns='____', inplace=True)
 
         else:
             parms = []
@@ -297,7 +297,7 @@ def design_experiments(
         else:
             design_ = design
 
-    if db is not None and sample_from is 'all':
+    if db is not None and sample_from == 'all':
         try:
             experiment_ids = db.write_experiment_parameters(scope.domain, design_name, design_)
         except DatabaseError:
@@ -559,11 +559,11 @@ def minimum_weighted_distances(df1, df2, weights):
     array1 = np.asarray(df1, dtype=float)
     array2 = np.asarray(df2, dtype=float)
 
-    result = pd.DataFrame(0, columns=weights.columns, index=df2.index)
+    result = pd.DataFrame(0.0, columns=weights.columns, index=df2.index)
     for i, idx in enumerate(df2.index):
         row = array2[i, :].reshape(1, -1)
         sq_dist_by_axis = (array1 - row) ** 2
-        for name, w in weights.iteritems():
+        for name, w in weights.items():
             result.loc[idx, name] = (sq_dist_by_axis / w.values).sum(1).min()
     return result
 
@@ -707,10 +707,13 @@ def batch_pick_new_experiments(
             buffer_weighting=buffer_weighting,
             debug=debug,
         )
-        proposed_experiments = proposed_experiments.append(possible_experiments.iloc[new_candidate_experiment])
+        proposed_experiments = pd.concat([
+            proposed_experiments,
+            possible_experiments.iloc[[new_candidate_experiment]],
+        ])
         _logger.info(f"selecting {proposed_experiments.index[-1]}")
 
-    new_experiments = proposed_experiments.iloc[-batch_size:]
+    new_experiments = proposed_experiments.iloc[-batch_size:].copy()
 
     # Fedorov Exchanges
     n_exchanges = 1
